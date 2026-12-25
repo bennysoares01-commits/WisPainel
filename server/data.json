@@ -10,47 +10,11 @@
       "connected": false,
       "createdAt": "2026-12-25T23:14:56.957Z",
       "free": true,
-      "stopped": false
-    },
-    {
-      "id": "328d5060",
-      "bot": "DustBot-md",
-      "userId": "9c777bfcf29e",
-      "email": "benilsonmartins662@gmail.com",
-      "released": false,
-      "connected": false,
-      "createdAt": "2026-12-25T23:12:31.149Z"
-    },
-    {
-      "id": "ae7971cc",
-      "bot": "DustBot-md",
-      "userId": "9c777bfcf29e",
-      "email": "benilsonmartins662@gmail.com",
-      "released": true,
-      "connected": false,
-      "createdAt": "2026-12-25T23:10:53.769Z",
-      "free": false,
-      "stopped": false
-    },
-    {
-      "id": "667994de",
-      "bot": "DustBot-md",
-      "userId": "9c777bfcf29e",
-      "email": "benilsonmartins662@gmail.com",
-      "released": true,
-      "connected": false,
-      "createdAt": "2026-12-25T23:10:28.386Z",
-      "free": true,
-      "stopped": false
-    },
-    {
-      "id": "a8658ba6",
-      "bot": "DustBot-md",
-      "userId": "9c777bfcf29e",
-      "email": "benilsonmartins662@gmail.com",
-      "released": false,
-      "connected": false,
-      "createdAt": "2026-12-25T22:48:31.658Z"
+      "stopped": false,
+      "number": "559181354920",
+      "ownerName": "benny",
+      "prefix": "$",
+      "pairingCode": null
     },
     {
       "id": "4221c519",
@@ -62,20 +26,469 @@
       "createdAt": "2026-12-25T22:36:49.346Z",
       "free": false,
       "stopped": false
-    },
-    {
-      "id": "b54ddc71",
-      "bot": "AckermanBot-md",
-      "userId": "9c777bfcf29e",
-      "email": "benilsonmartins662@gmail.com",
-      "released": true,
-      "connected": false,
-      "createdAt": "2026-12-25T22:35:30.684Z",
-      "free": true,
-      "stopped": false
     }
   ],
   "events": [
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:58.585Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:58.230Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:53.203Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:52.868Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:47.830Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:47.479Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:42.443Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:42.106Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:37.064Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:36.733Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:31.694Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:31.354Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:26.314Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:25.982Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:20.938Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:20.613Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:15.579Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:15.235Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:10.191Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:09.857Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:36:04.818Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:36:04.491Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:59.458Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:59.138Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:54.089Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:53.760Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:48.717Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:48.352Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:43.312Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:42.980Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:37.948Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:37.602Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:32.563Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:32.220Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:27.186Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:26.870Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:21.830Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:21.503Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:16.465Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:16.136Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:11.097Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:10.769Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:05.730Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:05.418Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:35:00.377Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:35:00.047Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:55.006Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:54.679Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:49.649Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:49.313Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:44.277Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:43.931Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:38.896Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:38.557Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:33.513Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:33.179Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:28.139Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:27.769Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:22.743Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:22.403Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:17.360Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:16.971Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:11.932Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:11.549Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:06.500Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:05.955Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:34:00.928Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:34:00.592Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:55.559Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:55.151Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:50.080Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:49.721Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:44.691Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:44.302Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:39.273Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:38.769Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:33.744Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:33.411Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:28.376Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:28.031Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:22.994Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:22.672Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:17.629Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:17.278Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:12.244Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:11.904Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:06.873Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:06.390Z"
+    },
+    {
+      "type": "bot-parou",
+      "detail": "DustBot-md 3b5a0099 codigo 1",
+      "at": "2026-12-25T23:33:01.370Z"
+    },
+    {
+      "type": "bot-ligado",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:33:00.822Z"
+    },
+    {
+      "type": "conexao-pedida",
+      "detail": "DustBot-md 559181354920",
+      "at": "2026-12-25T23:33:00.629Z"
+    },
+    {
+      "type": "login",
+      "detail": "benilsonmartins662@gmail.com",
+      "at": "2026-12-25T23:30:36.494Z"
+    },
     {
       "type": "liberado-gratis",
       "detail": "DustBot-md 3b5a0099",
@@ -412,9 +825,9 @@
   ],
   "sessions": [
     {
-      "tokenHash": "96d4ca203e857711b899f9e82b6646de1bc6ed13e1ae7e471499b97c57c95635",
+      "tokenHash": "a65b8fa4edd06d43186daf9d6b82280b419907960f88d176683632dccee75c12",
       "userId": "9c777bfcf29e",
-      "createdAt": "2026-12-25T23:10:25.358Z"
+      "createdAt": "2026-12-25T23:30:36.526Z"
     }
   ]
 }

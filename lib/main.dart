@@ -437,13 +437,39 @@ class _ConnectPageState extends State<ConnectPage> {
     final r = await Api.post('/api/orders/${widget.orderId}/connect', {
       'number': num, 'ownerName': ownerName.text.trim(),
       'prefix': prefix.text.trim().isEmpty ? r'$' : prefix.text.trim()});
+    if (r == null) {
+      setState(() { busy = false;
+        status = 'Servidor nao respondeu. Confira a conexao e tente de novo.'; });
+      return;
+    }
+    // O servidor responde rapido e o bot gera o codigo nos bastidores:
+    // acompanha o pedido ate o codigo aparecer, conectar ou dar erro real.
+    for (var i = 0; i < 40 && mounted; i++) {
+      final o = i == 0 ? r : await Api.get('/api/orders/${widget.orderId}');
+      final c = o?['pairingCode']?.toString();
+      final erro = o?['lastError']?.toString() ?? o?['error']?.toString();
+      if (o != null && o['connected'] == true) {
+        setState(() { busy = false; connected = true;
+          status = 'Conectado. Seu bot esta online.'; });
+        return;
+      }
+      if (c != null && c.isNotEmpty) {
+        setState(() { busy = false; code = c;
+          status = 'No WhatsApp: Aparelhos conectados > Conectar com numero '
+              'de telefone > digite o codigo.'; });
+        _poll();
+        return;
+      }
+      if (erro != null && erro.isNotEmpty && o?['running'] != true) {
+        setState(() { busy = false; status = erro; });
+        return;
+      }
+      setState(() => status = 'Ligando seu bot e gerando o codigo...');
+      await Future.delayed(const Duration(seconds: 3));
+    }
     setState(() { busy = false;
-      code = r?['pairingCode']?.toString();
-      status = code != null
-          ? 'No WhatsApp: Aparelhos conectados > Conectar com numero de telefone > digite o codigo.'
-          : 'O servidor nao respondeu o codigo. Tente de novo em instantes.';
-    });
-    if (code != null) _poll();
+      status = 'O codigo demorou. Toque em gerar de novo; se continuar, '
+          'o erro aparece no painel do dono.'; });
   }
 
   Future<void> _poll() async {
@@ -580,6 +606,9 @@ class _OwnerPageState extends State<OwnerPage> {
                 Text('Liberado: ${o['released'] == true ? 'sim' : 'nao'} | '
                     'Conectado: ${o['connected'] == true ? 'sim' : 'nao'}',
                     style: const TextStyle(color: Colors.white60)),
+                if (o['lastError'] != null)
+                  Text('Erro do bot: ${o['lastError']}',
+                      style: const TextStyle(color: Colors.orangeAccent)),
                 const SizedBox(height: 10),
                 Wrap(spacing: 8, children: [
                   FilledButton(onPressed: () =>

@@ -1,6 +1,6 @@
 # WisPainel
 
-Versao 0.2.3 - painel de bots do Benny. App azul e roxo, estilo
+Versao 0.2.4 - painel de bots do Benny. App azul e roxo, estilo
 programador, para Android e iOS (base unica em Flutter). A pessoa
 escolhe o bot (DustBot-md ou AckermanBot-md), paga a mensalidade no
 Pix, o dono libera no painel, ela informa numero, nome de dono e
@@ -57,9 +57,13 @@ servidor. Extrair os arquivos de um bot: copie a pasta
 - O app e o servidor estao completos, mas nada esta no ar ainda:
   precisa do repositorio/Actions para o APK e de um servidor ligado
   para os bots dos clientes rodarem.
-- O codigo de pareamento depende do bot imprimir/gerar o codigo ao
-  conectar com numero (variaveis WISPAINEL_NUMBER, WISPAINEL_OWNER_NAME
-  e WISPAINEL_PREFIX sao passadas para cada cliente).
+- O codigo de pareamento: o servidor passa numero, nome de dono e
+  prefixo para a copia de cada cliente (variaveis WISPAINEL_NUMBER,
+  WISPAINEL_OWNER_NAME e WISPAINEL_PREFIX, mais a config do bot) e
+  captura o marcador WISPAINEL_PAIRING_CODE do log. As dependencias
+  do bot precisam estar instaladas em server/bots/<bot> (npm install);
+  se faltarem ou o bot der erro, o erro real aparece no app e no
+  painel do dono.
 - Pagamento Pix e manual nesta versao: a pessoa paga, voce confere
   e libera no painel. Confirmacao automatica e passo futuro.
 - Bot de WhatsApp nao-oficial tem risco de banimento do numero;

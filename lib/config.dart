@@ -7,5 +7,5 @@ class WispConfig {
   // Endereco padrao: servidor rodando no proprio aparelho (WispMux).
   // Trocavel na tela de login e no painel do dono.
   static const String defaultServer = 'http://127.0.0.1:8787';
-  static const String version = '0.2.3';
+  static const String version = '0.2.4';
 }

@@ -118,55 +118,267 @@ function botFolder(botName) {
   return fs.existsSync(p) ? p : null;
 }
 
-function startBot(order) {
-  if (running.has(order.id)) return running.get(order.id);
+// --- Integracao servidor -> bot ---
+// Bugs corrigidos na v0.2.4:
+// 1) A copia do cliente EXCLUIA node_modules e o bot nem abria
+//    ("Cannot find module"). Agora as dependencias sao resolvidas
+//    da pasta do bot via NODE_PATH, sem copiar a pasta gigante.
+// 2) O codigo de pareamento vinha com cor ANSI colada
+//    ("\x1b[32mXXXX-XXXX") e a regex com \b nao casava. Agora o
+//    servidor tira o ANSI, junta pedacos de linha e captura o
+//    marcador claro WISPAINEL_PAIRING_CODE=XXXX-XXXX.
+// 3) A copia do cliente so era feita na primeira vez: tentativa
+//    antiga quebrada ficava para sempre. Agora os arquivos do bot
+//    sao atualizados a cada ligacao, preservando sessao e dados.
+// 4) Numero/nome/prefixo escolhidos sao aplicados na copia do
+//    cliente (config + database + variaveis de ambiente).
+const stripAnsi = (t) => String(t).replace(/\x1b\[[0-9;]*m/g, '');
+const logTails = new Map(); // orderId -> ultimas linhas do bot
+const restartCounts = new Map();
+
+const PRELOAD = `'use strict';
+// WisPainel: ponte entre o bot e o servidor (injetado na copia do cliente).
+// Nao muda comandos nem dados: so avisa o servidor do codigo de
+// pareamento e da conexao, num formato claro de capturar.
+const numero = String(process.env.WISPAINEL_NUMBER || '').replace(/\\D/g, '');
+let codigoAvisado = false;
+function avisarCodigo(codigo) {
+  const limpo = String(codigo || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+  if (limpo.length !== 8 || codigoAvisado) return;
+  codigoAvisado = true;
+  process.stdout.write('\\nWISPAINEL_PAIRING_CODE=' +
+    limpo.slice(0, 4) + '-' + limpo.slice(4) + '\\n');
+}
+// Se o proprio bot imprimir o codigo (com ou sem cor), reemite o marcador.
+for (const metodo of ['log', 'error']) {
+  const original = console[metodo].bind(console);
+  console[metodo] = (...args) => {
+    original(...args);
+    try {
+      const texto = args.map(String).join(' ')
+        .replace(/\\x1b\\[[0-9;]*m/g, '');
+      const m = texto.match(/([A-Z0-9]{4})-([A-Z0-9]{4})/i);
+      if (m && /pareamento|pairing|codigo de conex/i.test(texto)) {
+        avisarCodigo(m[1] + m[2]);
+      }
+    } catch (_) {}
+  };
+}
+// Se o bot so mostrar QR (nao pedir codigo), pede o codigo pelo
+// numero que a pessoa informou no app, depois de dar chance ao bot.
+try {
+  const Module = require('module');
+  const loadOriginal = Module._load;
+  Module._load = function (request, ...rest) {
+    const mod = loadOriginal.call(this, request, ...rest);
+    if (request === '@whiskeysockets/baileys' && mod && !mod.__wispainel) {
+      const criarOriginal = mod.default || mod;
+      if (typeof criarOriginal === 'function') {
+        const criar = function (...args) {
+          const sock = criarOriginal.apply(this, args);
+          try {
+            let pedido = false;
+            sock.ev.on('connection.update', (u) => {
+              if (u && u.connection === 'open') {
+                process.stdout.write('\\nWISPAINEL_CONNECTED\\n');
+              }
+              if (u && u.qr && numero && !pedido && !codigoAvisado) {
+                pedido = true;
+                setTimeout(async () => {
+                  if (codigoAvisado) return;
+                  try { avisarCodigo(await sock.requestPairingCode(numero)); }
+                  catch (e) {
+                    process.stdout.write('\\nWISPAINEL_ERROR=' +
+                      String((e && e.message) || e) + '\\n');
+                  }
+                }, 8000);
+              }
+            });
+          } catch (_) {}
+          return sock;
+        };
+        if (mod.default) mod.default = criar;
+        try { mod.__wispainel = true; } catch (_) {}
+      }
+    }
+    return mod;
+  };
+} catch (_) {}
+`;
+
+function applyClientConfig(dir, order) {
+  const numero = String(order.number || '').replace(/\D/g, '');
+  const nome = order.ownerName || 'Benny';
+  const prefixo = order.prefix || '$';
+  fs.writeFileSync(path.join(dir, 'wispainel.json'),
+    JSON.stringify({ number: numero, ownerName: nome, prefix: prefixo,
+      bot: order.bot }, null, 2));
+  // Config do bot (DustBot: dono/config.js): troca so as chaves
+  // conhecidas, sem tocar no resto do arquivo.
+  const swaps = [
+    [/(prefixo\s*:\s*)'[^']*'/, '$1' + JSON.stringify(prefixo)],
+    [/(prefix\s*:\s*)'[^']*'/, '$1' + JSON.stringify(prefixo)],
+    [/(donoNome\s*:\s*)'[^']*'/, '$1' + JSON.stringify(nome)],
+    [/(nomeDono\s*:\s*)'[^']*'/, '$1' + JSON.stringify(nome)],
+    [/(ownerName\s*:\s*)'[^']*'/, '$1' + JSON.stringify(nome)],
+    [/(numeroBot\s*:\s*)'[^']*'/, '$1' + JSON.stringify(numero)],
+    [/(botNumber\s*:\s*)'[^']*'/, '$1' + JSON.stringify(numero)],
+  ];
+  for (const rel of ['dono/config.js', 'config.js', 'dono/settings.js', 'settings.js']) {
+    const f = path.join(dir, rel);
+    if (!fs.existsSync(f)) continue;
+    let txt = fs.readFileSync(f, 'utf8');
+    for (const [re, rep] of swaps) txt = txt.replace(re, rep);
+    fs.writeFileSync(f, txt);
+  }
+  // DustBot guarda prefixo tambem no database.json do cliente.
+  const dbFile = path.join(dir, 'database.json');
+  if (fs.existsSync(dbFile)) {
+    try {
+      const dados = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+      dados.config = dados.config || {};
+      dados.config.prefixo = prefixo;
+      fs.writeFileSync(dbFile, JSON.stringify(dados, null, 2));
+    } catch (_) {}
+  }
+}
+
+function prepareClient(order) {
   const src = botFolder(order.bot);
   if (!src) throw new Error('Bot nao encontrado no servidor: ' + order.bot);
-  const dir = path.join(CLIENTS_DIR, order.id);
-  if (!fs.existsSync(dir)) {
-    fs.cpSync(src, dir, { recursive: true,
-      filter: (s) => !s.includes('node_modules') && !s.includes('qrCod') && !s.includes('QrCode') });
+  const entry = ['index.js', 'main.js', 'bot.js']
+    .find(f => fs.existsSync(path.join(src, f)));
+  if (!entry) {
+    throw new Error('O bot ' + order.bot + ' nao esta instalado no servidor ' +
+      '(falta o index.js em server/bots/' + order.bot + ').');
   }
-  const entry = ['index.js', 'main.js', 'bot.js'].find(f => fs.existsSync(path.join(dir, f))) || 'index.js';
-  const child = spawn('node', [entry], {
+  const dir = path.join(CLIENTS_DIR, order.id);
+  fs.mkdirSync(dir, { recursive: true });
+  const preservar = new Set(['node_modules', 'qrCod', 'QrCode',
+    'session_auth', 'auth_info_baileys', 'database.json',
+    'wispainel.log', 'wispainel.json', 'wispainel-preload.js']);
+  fs.cpSync(src, dir, { recursive: true, force: true,
+    filter: (s) => !preservar.has(path.basename(s)) });
+  applyClientConfig(dir, order);
+  fs.writeFileSync(path.join(dir, 'wispainel-preload.js'), PRELOAD);
+  // Dependencias: da pasta do bot, via NODE_PATH (sem copiar).
+  let nodePath = process.env.NODE_PATH || '';
+  if (fs.existsSync(path.join(src, 'node_modules'))) {
+    nodePath = path.join(src, 'node_modules') +
+      (nodePath ? path.delimiter + nodePath : '');
+  } else if (!fs.existsSync(path.join(dir, 'node_modules'))) {
+    let deps = [];
+    try {
+      deps = Object.keys(JSON.parse(fs.readFileSync(
+        path.join(src, 'package.json'), 'utf8')).dependencies || {});
+    } catch (_) {}
+    if (deps.length) {
+      throw new Error('Dependencias do ' + order.bot + ' nao instaladas no ' +
+        'servidor. Rode: cd server/bots/' + order.bot +
+        ' && npm install --no-bin-links');
+    }
+  }
+  return { dir, entry, nodePath };
+}
+
+function startBot(order) {
+  const atual = running.get(order.id);
+  if (atual) return atual.child;
+  const { dir, entry, nodePath } = prepareClient(order);
+  order.lastError = null; save();
+  const child = spawn('node', ['-r', './wispainel-preload.js', entry], {
     cwd: dir,
-    env: { ...process.env,
+    env: { ...process.env, NODE_PATH: nodePath,
       WISPAINEL_NUMBER: order.number || '',
       WISPAINEL_OWNER_NAME: order.ownerName || 'Benny',
       WISPAINEL_PREFIX: order.prefix || '$',
       PAIRING_NUMBER: order.number || '' },
   });
-  running.set(order.id, child);
+  const info = { child, intentionalStop: false, startedAt: Date.now() };
+  running.set(order.id, info);
+  let resto = '';
   const onData = (buf) => {
-    const text = buf.toString();
-    fs.appendFileSync(path.join(dir, 'wispainel.log'), text);
-    const m = text.match(/\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/);
-    if (m) { order.pairingCode = m[0]; save(); }
-    if (/conectado|connected|open/i.test(text)) {
-      order.connected = true; save();
-      logEvent('bot-conectado', order.bot + ' ' + order.id);
+    const texto = stripAnsi(buf.toString());
+    try { fs.appendFileSync(path.join(dir, 'wispainel.log'), texto); } catch (_) {}
+    resto += texto;
+    const linhas = resto.split('\n');
+    resto = linhas.pop();
+    const tail = logTails.get(order.id) || [];
+    for (const linha of linhas) {
+      const l = linha.trim();
+      if (!l) continue;
+      tail.push(l);
+      const cod = l.match(/WISPAINEL_PAIRING_CODE=([A-Z0-9]{4})-?([A-Z0-9]{4})/i)
+        || (/(pareamento|pairing)/i.test(l) && l.match(/([A-Z0-9]{4})-([A-Z0-9]{4})/));
+      if (cod && !order.pairingCode) {
+        order.pairingCode = (cod[1] + '-' + cod[2]).toUpperCase();
+        order.lastError = null; save();
+        logEvent('codigo-gerado', order.bot + ' ' + order.id);
+      }
+      if (/WISPAINEL_CONNECTED/.test(l) || /CONECTADO/.test(l)) {
+        if (!order.connected) logEvent('bot-conectado', order.bot + ' ' + order.id);
+        order.connected = true; order.lastError = null;
+        restartCounts.set(order.id, 0); save();
+      }
+      const erro = l.match(/WISPAINEL_ERROR=(.+)/);
+      if (erro) { order.lastError = erro[1].trim(); save(); }
     }
+    logTails.set(order.id, tail.slice(-30));
   };
   child.stdout.on('data', onData);
   child.stderr.on('data', onData);
+  child.on('error', (e) => {
+    order.lastError = 'Nao consegui ligar o bot: ' + e.message; save();
+  });
   child.on('exit', (code) => {
-    running.delete(order.id);
-    order.connected = false; save();
+    if (running.get(order.id) === info) running.delete(order.id);
+    const estavaConectado = order.connected;
+    order.connected = false;
+    if (!info.intentionalStop && !order.stopped) {
+      const tail = (logTails.get(order.id) || [])
+        .filter(l => /error|erro|cannot|not found|falha/i.test(l));
+      order.lastError = tail.length ? tail[tail.length - 1]
+        : 'O bot parou (codigo ' + code + '). Veja o log no painel do dono.';
+    }
+    save();
     logEvent('bot-parou', order.bot + ' ' + order.id + ' codigo ' + code);
-    // Mantem acordado: religa sozinho se o cliente continua liberado
-    if (order.released && !order.stopped) {
-      setTimeout(() => { try { startBot(order); } catch (_) {} }, 5000);
+    // Mantem acordado, mas sem loop infinito de processo zumbi:
+    // no maximo 5 religacoes seguidas, com espera crescente.
+    if (order.released && !order.stopped && !info.intentionalStop) {
+      const n = (restartCounts.get(order.id) || 0) + 1;
+      restartCounts.set(order.id, n);
+      if (n <= 5) {
+        const espera = estavaConectado ? 5000 : Math.min(60000, 5000 * n);
+        setTimeout(() => {
+          if (order.released && !order.stopped && !running.has(order.id)) {
+            try { startBot(order); } catch (e) {
+              order.lastError = e.message; save();
+            }
+          }
+        }, espera);
+      } else {
+        order.lastError = (order.lastError || 'O bot parou.') +
+          ' (parou de religar apos 5 tentativas; toque em gerar codigo de novo)';
+        save();
+        logEvent('bot-desistiu', order.bot + ' ' + order.id);
+      }
     }
   });
   logEvent('bot-ligado', order.bot + ' ' + order.id);
   return child;
 }
 
-function stopBot(order) {
-  order.stopped = true; order.connected = false; save();
-  const child = running.get(order.id);
-  if (child) child.kill('SIGTERM');
-  running.delete(order.id);
+function stopBot(order, intentional = true) {
+  if (intentional) order.stopped = true;
+  order.connected = false; save();
+  const info = running.get(order.id);
+  if (info) {
+    info.intentionalStop = true;
+    running.delete(order.id);
+    try { info.child.kill('SIGTERM'); } catch (_) {}
+    setTimeout(() => { try { info.child.kill('SIGKILL'); } catch (_) {} }, 3000);
+  }
+  restartCounts.set(order.id, 0);
 }
 
 const send = (res, code, obj) => {
@@ -180,6 +392,8 @@ const readBody = (req) => new Promise((resolve) => {
 const isOwner = (req) => isOwnerUser(authUser(req));
 const publicOrder = (o) => ({ id: o.id, bot: o.bot, email: o.email || null, released: !!o.released,
   connected: !!o.connected, pairingCode: o.pairingCode || null,
+  running: running.has(o.id), lastError: o.lastError || null,
+  logTail: (logTails.get(o.id) || []).slice(-8),
   number: o.number || null, ownerName: o.ownerName || null, prefix: o.prefix || null,
   createdAt: o.createdAt || null });
 
@@ -188,7 +402,7 @@ const server = http.createServer(async (req, res) => {
   const parts = url.pathname.split('/').filter(Boolean);
   try {
     if (req.method === 'GET' && url.pathname === '/api/info') {
-      return send(res, 200, { app: 'WisPainel', version: '0.2.3', price: db.price,
+      return send(res, 200, { app: 'WisPainel', version: '0.2.4', price: db.price,
         bots: fs.readdirSync(BOTS_DIR) });
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/register') {
@@ -261,16 +475,36 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && parts[3] === 'connect') {
         if (!order.released) return send(res, 403, { error: 'aguardando liberacao' });
         const body = await readBody(req);
-        order.number = String(body.number || '').replace(/\D/g, '');
+        const numero = String(body.number || '').replace(/\D/g, '');
+        if (numero.length < 12) {
+          return send(res, 400, { error: 'Digite o numero com DDD, ex.: 5591988887777' });
+        }
+        const mudou = order.number !== numero;
+        order.number = numero;
         order.ownerName = body.ownerName || 'Benny';
         order.prefix = body.prefix || '$';
-        order.stopped = false; order.pairingCode = null; save();
+        order.stopped = false; order.lastError = null;
+        if (mudou) order.pairingCode = null;
+        save();
         logEvent('conexao-pedida', order.bot + ' ' + order.number);
-        startBot(order);
-        // Aguarda o codigo de pareamento aparecer no log do bot
-        for (let i = 0; i < 30 && !order.pairingCode && !order.connected; i++) {
-          await new Promise(r => setTimeout(r, 1000));
+        restartCounts.set(order.id, 0);
+        // Processo antigo com outro numero/config: desliga e religa limpo.
+        const rodando = running.get(order.id);
+        if (rodando && (mudou || (!order.pairingCode && !order.connected &&
+            Date.now() - rodando.startedAt > 45000))) {
+          stopBot(order, false);
+          order.stopped = false; save();
+          await new Promise(r => setTimeout(r, 600));
         }
+        try {
+          startBot(order);
+        } catch (e) {
+          order.lastError = e.message; save();
+          logEvent('bot-erro', order.bot + ' ' + e.message);
+          return send(res, 200, publicOrder(order));
+        }
+        // Responde rapido: o app acompanha pelo GET do pedido ate o
+        // codigo aparecer (antes segurava 30s e o app desistia em 20s).
         return send(res, 200, publicOrder(order));
       }
     }
