@@ -111,6 +111,22 @@ class AuthPage extends StatefulWidget {
 class _AuthPageState extends State<AuthPage> {
   final email = TextEditingController();
   final password = TextEditingController();
+  final server = TextEditingController();
+  @override void initState() { super.initState(); _loadServer(); }
+  Future<void> _loadServer() async {
+    final p = await SharedPreferences.getInstance();
+    server.text = p.getString('server') ?? WispConfig.defaultServer;
+    if (mounted) setState(() {});
+  }
+  Future<void> _saveServer() async {
+    var v = server.text.trim();
+    if (v.isEmpty) v = WispConfig.defaultServer;
+    if (!v.startsWith('http')) v = 'http://$v';
+    if (v.endsWith('/')) v = v.substring(0, v.length - 1);
+    server.text = v;
+    final p = await SharedPreferences.getInstance();
+    await p.setString('server', v);
+  }
   bool register = false; bool showPassword = false; bool busy = false;
   String status = '';
 
@@ -120,6 +136,7 @@ class _AuthPageState extends State<AuthPage> {
       setState(() => status = 'Digite um e-mail valido e senha com 6+ caracteres.');
       return;
     }
+    await _saveServer();
     setState(() { busy = true; status = register ? 'Criando sua conta...' : 'Entrando...'; });
     final r = await Api.post(register ? '/api/auth/register' : '/api/auth/login',
         {'email': e, 'password': password.text});
@@ -168,6 +185,11 @@ class _AuthPageState extends State<AuthPage> {
                         : Icons.visibility_outlined),
                     tooltip: showPassword ? 'Esconder senha' : 'Mostrar senha',
                     onPressed: () => setState(() => showPassword = !showPassword)))),
+            const SizedBox(height: 12),
+            TextField(controller: server, keyboardType: TextInputType.url,
+                style: const TextStyle(fontSize: 13, color: Colors.white70),
+                decoration: field('Endereco do servidor', Icons.dns_outlined,
+                    hint: 'http://127.0.0.1:8787')),
             const SizedBox(height: 16),
             if (status.isNotEmpty) Text(status,
                 style: const TextStyle(color: Colors.orangeAccent)),

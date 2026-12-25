@@ -1,0 +1,14 @@
+{
+  "price": 15,
+  "orders": [],
+  "events": [],
+  "users": [
+    {
+      "id": "9c777bfcf29e",
+      "email": "benilsonmartins662@gmail.com",
+      "passwordHash": "0ef74b689437e26ab3658257fe6aef38:91457ddc189dca8e8c3b4995254ae81ad9f8b84fde3f03e200a3a6f581e6f0707d66ac4c68fbdb9ea1738d82916bc934082616423362f4f494f4375543e92976",
+      "createdAt": "2026-12-25T22:23:24.859Z"
+    }
+  ],
+  "sessions": []
+}

@@ -149,7 +149,7 @@ const server = http.createServer(async (req, res) => {
   const parts = url.pathname.split('/').filter(Boolean);
   try {
     if (req.method === 'GET' && url.pathname === '/api/info') {
-      return send(res, 200, { app: 'WisPainel', version: '0.2.1', price: db.price,
+      return send(res, 200, { app: 'WisPainel', version: '0.2.2', price: db.price,
         bots: fs.readdirSync(BOTS_DIR) });
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/register') {

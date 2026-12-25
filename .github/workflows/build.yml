@@ -18,6 +18,18 @@ jobs:
           flutter create --platforms=android,ios --org com.benny --project-name wispainel scaffold
           cp -r lib/. scaffold/lib/
           cp pubspec.yaml scaffold/pubspec.yaml
+          # HTTP sem criptografia (servidor local/24h) + permissao de internet
+          python3 - <<'PYEOF'
+          import pathlib
+          m = pathlib.Path('scaffold/android/app/src/main/AndroidManifest.xml')
+          t = m.read_text()
+          if 'usesCleartextTraffic' not in t:
+              t = t.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+          if 'android.permission.INTERNET' not in t:
+              t = t.replace('</manifest>', '    <uses-permission android:name="android.permission.INTERNET"/>\n</manifest>')
+          m.write_text(t)
+          print('manifest: cleartext + INTERNET ok')
+          PYEOF
           cd scaffold
           flutter pub get
       - name: Compilar APK
