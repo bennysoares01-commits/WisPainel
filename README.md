@@ -1,6 +1,6 @@
 # WisPainel
 
-Versao 0.2.2 - painel de bots do Benny. App azul e roxo, estilo
+Versao 0.2.3 - painel de bots do Benny. App azul e roxo, estilo
 programador, para Android e iOS (base unica em Flutter). A pessoa
 escolhe o bot (DustBot-md ou AckermanBot-md), paga a mensalidade no
 Pix, o dono libera no painel, ela informa numero, nome de dono e

@@ -336,30 +336,36 @@ class PayPage extends StatefulWidget {
 }
 
 class _PayPageState extends State<PayPage> {
-  String? orderId; bool busy = false; String status = '';
+  String? orderId; bool busy = false; bool released = false; String status = '';
   String get payload => pixPayload(key: WispConfig.pixKey,
       name: WispConfig.pixName, city: WispConfig.pixCity, amount: widget.price);
 
-  Future<void> _createOrder() async {
-    setState(() { busy = true; status = 'Gerando seu pedido...'; });
+  @override void initState() { super.initState(); _loadOrder(); }
+
+  // O servidor reaproveita o pedido do usuario+bot: entrar de novo na
+  // tela nao cria pedido novo, e pedido ja liberado continua liberado.
+  Future<Map<String, dynamic>?> _loadOrder() async {
+    setState(() { busy = true; status = 'Conferindo seu pedido...'; });
     final r = await Api.post('/api/orders', {'bot': widget.bot});
+    if (!mounted) return r;
     setState(() { busy = false;
       orderId = r?['id']?.toString();
-      status = orderId != null
-          ? 'Pedido criado. Pague o Pix e aguarde a liberacao.'
-          : 'Servidor ainda nao respondeu. Voce pode pagar o Pix e tentar de novo.';
+      released = r?['released'] == true;
+      status = orderId == null
+          ? 'Servidor ainda nao respondeu. Voce pode pagar o Pix e tentar de novo.'
+          : released
+              ? 'Liberado. Toque em continuar para conectar seu bot.'
+              : 'Pague o Pix e aguarde a liberacao.';
     });
+    return r;
   }
 
   Future<void> _check() async {
-    if (orderId == null) { await _createOrder(); return; }
-    setState(() { busy = true; status = 'Conferindo liberacao...'; });
-    final r = await Api.get('/api/orders/$orderId');
-    setState(() => busy = false);
-    if (r != null && r['released'] == true && mounted) {
+    final r = await _loadOrder();
+    if (r != null && r['released'] == true && orderId != null && mounted) {
       Navigator.pushReplacement(context, MaterialPageRoute(
           builder: (_) => ConnectPage(bot: widget.bot, orderId: orderId!)));
-    } else {
+    } else if (orderId != null) {
       setState(() => status = 'Ainda nao liberado. Assim que o pagamento '
           'for confirmado, toque em Ja paguei de novo.');
     }
@@ -386,7 +392,7 @@ class _PayPageState extends State<PayPage> {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                     content: Text('Codigo Pix copiado')));
               }
-              if (orderId == null) _createOrder();
+              if (orderId == null) _loadOrder();
             }, icon: Icons.copy),
             const SizedBox(height: 10),
             OutlinedButton.icon(
@@ -403,7 +409,8 @@ class _PayPageState extends State<PayPage> {
           const SizedBox(height: 18),
           if (status.isNotEmpty) Text(status, style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 12),
-          gradientBtn(busy ? 'Aguarde...' : 'Ja paguei, continuar',
+          gradientBtn(busy ? 'Aguarde...'
+              : released ? 'Continuar para conectar' : 'Ja paguei, continuar',
               busy ? null : _check, icon: Icons.check_circle_outline),
         ]));
 }

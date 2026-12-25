@@ -19,15 +19,54 @@ fs.mkdirSync(BOTS_DIR, { recursive: true });
 fs.mkdirSync(CLIENTS_DIR, { recursive: true });
 
 let db = { price: 15.0, orders: [], events: [], users: [], sessions: [] };
-if (!db.users) db.users = [];
-if (!db.sessions) db.sessions = [];
 try { db = JSON.parse(fs.readFileSync(DATA, 'utf8')); } catch (_) {}
+if (!Array.isArray(db.orders)) db.orders = [];
+if (!Array.isArray(db.events)) db.events = [];
+if (!Array.isArray(db.users)) db.users = [];
+if (!Array.isArray(db.sessions)) db.sessions = [];
+if (db.price == null) db.price = 15.0;
 const save = () => fs.writeFileSync(DATA, JSON.stringify(db, null, 2));
 const logEvent = (type, detail) => {
   db.events.unshift({ type, detail, at: new Date().toISOString() });
   db.events = db.events.slice(0, 500); save();
 };
 const running = new Map(); // orderId -> child process
+const normEmail = (e) => String(e || '').trim().toLowerCase();
+
+// Um pedido por usuario+bot: versoes antigas criavam um pedido novo a
+// cada entrada na tela do Pix, e liberar um nao liberava o outro.
+// Mescla duplicados no melhor deles (rodando > liberado > conectado >
+// com numero > mais recente) e apaga os restantes.
+const orderKey = (o) => (o.userId || normEmail(o.email)) + '|' + o.bot;
+function dedupeOrders() {
+  const groups = new Map();
+  for (const o of db.orders) {
+    const k = orderKey(o);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(o);
+  }
+  const score = (o) => (running.has(o.id) ? 100 : 0) + (o.released ? 10 : 0)
+    + (o.connected ? 5 : 0) + (o.number ? 2 : 0);
+  const kept = [];
+  let removed = 0;
+  for (const list of groups.values()) {
+    list.sort((a, b) => score(b) - score(a)
+      || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    const best = list[0];
+    for (const dup of list.slice(1)) {
+      if (dup.released && !best.released) { best.released = true; best.free = dup.free; }
+      for (const f of ['number', 'ownerName', 'prefix', 'pairingCode']) {
+        if (!best[f] && dup[f]) best[f] = dup[f];
+      }
+      removed++;
+    }
+    kept.push(best);
+  }
+  kept.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  db.orders = kept;
+  if (removed) save();
+  return removed;
+}
 
 // --- Contas: senha com hash scrypt (nunca texto puro) ---
 function hashPassword(password) {
@@ -41,7 +80,6 @@ function checkPassword(password, stored) {
   const calc = crypto.scryptSync(password, salt, 64);
   return crypto.timingSafeEqual(calc, Buffer.from(hash, 'hex'));
 }
-const normEmail = (e) => String(e || '').trim().toLowerCase();
 const isOwnerUser = (u) => !!u && normEmail(u.email) === OWNER_EMAIL;
 function publicUser(u) { return { id: u.id, email: u.email, isOwner: isOwnerUser(u) }; }
 function createSession(user) {
@@ -142,14 +180,15 @@ const readBody = (req) => new Promise((resolve) => {
 const isOwner = (req) => isOwnerUser(authUser(req));
 const publicOrder = (o) => ({ id: o.id, bot: o.bot, email: o.email || null, released: !!o.released,
   connected: !!o.connected, pairingCode: o.pairingCode || null,
-  number: o.number || null, ownerName: o.ownerName || null, prefix: o.prefix || null });
+  number: o.number || null, ownerName: o.ownerName || null, prefix: o.prefix || null,
+  createdAt: o.createdAt || null });
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const parts = url.pathname.split('/').filter(Boolean);
   try {
     if (req.method === 'GET' && url.pathname === '/api/info') {
-      return send(res, 200, { app: 'WisPainel', version: '0.2.2', price: db.price,
+      return send(res, 200, { app: 'WisPainel', version: '0.2.3', price: db.price,
         bots: fs.readdirSync(BOTS_DIR) });
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/register') {
@@ -195,12 +234,17 @@ const server = http.createServer(async (req, res) => {
       const user = authUser(req);
       if (!user) return send(res, 401, { error: 'faca login para continuar' });
       const body = await readBody(req);
-      const order = { id: crypto.randomBytes(4).toString('hex'),
-        bot: body.bot || 'DustBot-md', userId: user.id, email: user.email,
-        released: false, connected: false,
-        createdAt: new Date().toISOString() };
-      db.orders.unshift(order); save();
-      logEvent('novo-pedido', order.bot + ' ' + order.id + ' ' + user.email);
+      const bot = body.bot || 'DustBot-md';
+      dedupeOrders();
+      let order = db.orders.find(o => o.userId === user.id && o.bot === bot);
+      if (!order) {
+        order = { id: crypto.randomBytes(4).toString('hex'),
+          bot, userId: user.id, email: user.email,
+          released: false, connected: false,
+          createdAt: new Date().toISOString() };
+        db.orders.unshift(order); save();
+        logEvent('novo-pedido', order.bot + ' ' + order.id + ' ' + user.email);
+      }
       return send(res, 200, publicOrder(order));
     }
     if (parts[0] === 'api' && parts[1] === 'orders' && parts[2]) {
@@ -233,6 +277,7 @@ const server = http.createServer(async (req, res) => {
     if (parts[0] === 'api' && parts[1] === 'owner') {
       if (!isOwner(req)) return send(res, 403, { error: 'somente o dono' });
       if (req.method === 'GET' && parts[2] === 'overview') {
+        dedupeOrders();
         return send(res, 200, { price: db.price,
           orders: db.orders.map(publicOrder), events: db.events.slice(0, 100),
           users: db.users.map(publicUser),
@@ -248,14 +293,20 @@ const server = http.createServer(async (req, res) => {
         const order = db.orders.find(o => o.id === parts[3]);
         if (!order) return send(res, 404, { error: 'pedido nao encontrado' });
         const body = await readBody(req);
+        const siblings = db.orders.filter(o => orderKey(o) === orderKey(order));
         if (parts[4] === 'release') {
-          order.released = true; order.free = !!body.free; order.stopped = false;
-          save(); logEvent(body.free ? 'liberado-gratis' : 'liberado-pago',
-            order.bot + ' ' + order.id);
-          return send(res, 200, publicOrder(order));
+          for (const o of siblings) {
+            o.released = true; o.free = !!body.free; o.stopped = false;
+          }
+          save(); dedupeOrders();
+          const kept = db.orders.find(o => orderKey(o) === orderKey(order)) || order;
+          logEvent(body.free ? 'liberado-gratis' : 'liberado-pago',
+            kept.bot + ' ' + kept.id);
+          return send(res, 200, publicOrder(kept));
         }
         if (parts[4] === 'stop') {
-          stopBot(order); logEvent('bot-desligado-dono', order.id);
+          for (const o of siblings) stopBot(o);
+          logEvent('bot-desligado-dono', order.id);
           return send(res, 200, publicOrder(order));
         }
       }
@@ -279,4 +330,5 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+dedupeOrders();
 server.listen(PORT, () => console.log('WisPainel servidor na porta ' + PORT));

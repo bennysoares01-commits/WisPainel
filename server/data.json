@@ -1,7 +1,407 @@
 {
-  "price": 15,
-  "orders": [],
-  "events": [],
+  "price": 14,
+  "orders": [
+    {
+      "id": "3b5a0099",
+      "bot": "DustBot-md",
+      "userId": "9c777bfcf29e",
+      "email": "benilsonmartins662@gmail.com",
+      "released": true,
+      "connected": false,
+      "createdAt": "2026-12-25T23:14:56.957Z",
+      "free": true,
+      "stopped": false
+    },
+    {
+      "id": "328d5060",
+      "bot": "DustBot-md",
+      "userId": "9c777bfcf29e",
+      "email": "benilsonmartins662@gmail.com",
+      "released": false,
+      "connected": false,
+      "createdAt": "2026-12-25T23:12:31.149Z"
+    },
+    {
+      "id": "ae7971cc",
+      "bot": "DustBot-md",
+      "userId": "9c777bfcf29e",
+      "email": "benilsonmartins662@gmail.com",
+      "released": true,
+      "connected": false,
+      "createdAt": "2026-12-25T23:10:53.769Z",
+      "free": false,
+      "stopped": false
+    },
+    {
+      "id": "667994de",
+      "bot": "DustBot-md",
+      "userId": "9c777bfcf29e",
+      "email": "benilsonmartins662@gmail.com",
+      "released": true,
+      "connected": false,
+      "createdAt": "2026-12-25T23:10:28.386Z",
+      "free": true,
+      "stopped": false
+    },
+    {
+      "id": "a8658ba6",
+      "bot": "DustBot-md",
+      "userId": "9c777bfcf29e",
+      "email": "benilsonmartins662@gmail.com",
+      "released": false,
+      "connected": false,
+      "createdAt": "2026-12-25T22:48:31.658Z"
+    },
+    {
+      "id": "4221c519",
+      "bot": "AckermanBot-md",
+      "userId": "9c777bfcf29e",
+      "email": "benilsonmartins662@gmail.com",
+      "released": true,
+      "connected": false,
+      "createdAt": "2026-12-25T22:36:49.346Z",
+      "free": false,
+      "stopped": false
+    },
+    {
+      "id": "b54ddc71",
+      "bot": "AckermanBot-md",
+      "userId": "9c777bfcf29e",
+      "email": "benilsonmartins662@gmail.com",
+      "released": true,
+      "connected": false,
+      "createdAt": "2026-12-25T22:35:30.684Z",
+      "free": true,
+      "stopped": false
+    }
+  ],
+  "events": [
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:10.051Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:09.846Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:09.645Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:09.373Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:09.041Z"
+    },
+    {
+      "type": "bot-desligado-dono",
+      "detail": "3b5a0099",
+      "at": "2026-12-25T23:15:08.038Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:07.304Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:06.318Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:06.025Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:05.708Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:05.388Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:04.966Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:04.554Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:04.134Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:03.126Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:02.771Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:02.380Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:01.765Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:01.595Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md 3b5a0099",
+      "at": "2026-12-25T23:15:01.211Z"
+    },
+    {
+      "type": "novo-pedido",
+      "detail": "DustBot-md 3b5a0099 benilsonmartins662@gmail.com",
+      "at": "2026-12-25T23:14:56.964Z"
+    },
+    {
+      "type": "novo-pedido",
+      "detail": "DustBot-md 328d5060 benilsonmartins662@gmail.com",
+      "at": "2026-12-25T23:12:31.153Z"
+    },
+    {
+      "type": "preco-alterado",
+      "detail": "14",
+      "at": "2026-12-25T23:12:27.353Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:12:26.667Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:21.932Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:21.593Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:21.205Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:20.404Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:19.953Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:19.801Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:19.629Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:19.449Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:19.294Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:19.140Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:19.010Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:18.857Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:18.715Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:18.551Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:18.399Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:18.219Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:16.227Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:15.878Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "DustBot-md ae7971cc",
+      "at": "2026-12-25T23:11:15.305Z"
+    },
+    {
+      "type": "novo-pedido",
+      "detail": "DustBot-md ae7971cc benilsonmartins662@gmail.com",
+      "at": "2026-12-25T23:10:53.774Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:50.297Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:49.929Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:48.765Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:48.556Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:48.220Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:48.079Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:47.911Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:47.713Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "DustBot-md 667994de",
+      "at": "2026-12-25T23:10:46.917Z"
+    },
+    {
+      "type": "novo-pedido",
+      "detail": "DustBot-md 667994de benilsonmartins662@gmail.com",
+      "at": "2026-12-25T23:10:28.388Z"
+    },
+    {
+      "type": "login",
+      "detail": "benilsonmartins662@gmail.com",
+      "at": "2026-12-25T23:10:25.342Z"
+    },
+    {
+      "type": "preco-alterado",
+      "detail": "14",
+      "at": "2026-12-25T22:49:41.122Z"
+    },
+    {
+      "type": "novo-pedido",
+      "detail": "DustBot-md a8658ba6 benilsonmartins662@gmail.com",
+      "at": "2026-12-25T22:48:31.661Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "AckermanBot-md 4221c519",
+      "at": "2026-12-25T22:48:28.261Z"
+    },
+    {
+      "type": "liberado-pago",
+      "detail": "AckermanBot-md 4221c519",
+      "at": "2026-12-25T22:48:23.894Z"
+    },
+    {
+      "type": "novo-pedido",
+      "detail": "AckermanBot-md 4221c519 benilsonmartins662@gmail.com",
+      "at": "2026-12-25T22:36:49.350Z"
+    },
+    {
+      "type": "liberado-gratis",
+      "detail": "AckermanBot-md b54ddc71",
+      "at": "2026-12-25T22:36:44.156Z"
+    },
+    {
+      "type": "preco-alterado",
+      "detail": "15",
+      "at": "2026-12-25T22:36:27.315Z"
+    },
+    {
+      "type": "login",
+      "detail": "benilsonmartins662@gmail.com",
+      "at": "2026-12-25T22:36:04.863Z"
+    },
+    {
+      "type": "novo-pedido",
+      "detail": "AckermanBot-md b54ddc71 benilsonmartins662@gmail.com",
+      "at": "2026-12-25T22:35:30.686Z"
+    },
+    {
+      "type": "login",
+      "detail": "benilsonmartins662@gmail.com",
+      "at": "2026-12-25T22:34:59.241Z"
+    }
+  ],
   "users": [
     {
       "id": "9c777bfcf29e",
@@ -10,5 +410,11 @@
       "createdAt": "2026-12-25T22:23:24.859Z"
     }
   ],
-  "sessions": []
+  "sessions": [
+    {
+      "tokenHash": "96d4ca203e857711b899f9e82b6646de1bc6ed13e1ae7e471499b97c57c95635",
+      "userId": "9c777bfcf29e",
+      "createdAt": "2026-12-25T23:10:25.358Z"
+    }
+  ]
 }

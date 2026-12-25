@@ -1,1 +1,1 @@
-{"description":"Servidor do WisPainel - roda os bots dos clientes","engines":{"node":">=18"},"main":"index.js","name":"wispainel-server","private":true,"scripts":{"start":"node index.js"},"version":"0.2.2"}
+{"description":"Servidor do WisPainel - roda os bots dos clientes","engines":{"node":">=18"},"main":"index.js","name":"wispainel-server","private":true,"scripts":{"start":"node index.js"},"version":"0.2.3"}
