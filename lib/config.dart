@@ -6,5 +6,5 @@ class WispConfig {
   static const double defaultPrice = 15.0;
   // Endereco padrao do servidor (trocavel no painel do dono)
   static const String defaultServer = 'http://SEU-SERVIDOR:8787';
-  static const String version = '0.1.0';
+  static const String version = '0.2.1';
 }

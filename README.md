@@ -1,6 +1,6 @@
 # WisPainel
 
-Versao 0.1.0 - painel de bots do Benny. App azul e roxo, estilo
+Versao 0.2.1 - painel de bots do Benny. App azul e roxo, estilo
 programador, para Android e iOS (base unica em Flutter). A pessoa
 escolhe o bot (DustBot-md ou AckermanBot-md), paga a mensalidade no
 Pix, o dono libera no painel, ela informa numero, nome de dono e
@@ -32,23 +32,27 @@ prefixo, recebe o codigo de conexao do WhatsApp e o bot fica online
 1. Instale Node.js 18+ e as dependencias dos bots (ffmpeg, yt-dlp).
 2. Copie a pasta `server/` para o servidor e coloque os bots em
    `server/bots/DustBot-md` e `server/bots/AckermanBot-md`.
-3. Rode: `OWNER_KEY=sua-chave-secreta node index.js`
+3. Rode definindo a senha do dono (so voce sabe, nao vai no codigo):
+   `OWNER_PASSWORD=sua-senha-secreta node index.js`
    (use um gerenciador como pm2 para manter ligado:
-   `pm2 start index.js --name wispainel`)
+   `OWNER_PASSWORD=sua-senha-secreta pm2 start index.js --name wispainel`)
 4. Libere a porta 8787 e coloque o endereco `http://IP:8787` no
    painel do dono dentro do app. Para trocar de servidor no futuro,
    e so mudar esse endereco.
 
-## Painel do dono
+## Contas e painel do dono
 
-Toque no icone de escudo na tela inicial e entre com a OWNER_KEY.
-La voce libera cliente que pagou, libera gratis para amigos, troca
-o valor da mensalidade, ve pedidos/conexoes/atividade, desliga bot
-e troca o endereco do servidor. Extrair os arquivos de um bot:
-`GET /api/owner/bots/<nome>` com a chave do dono baixa o zip, ou
-copie a pasta `server/bots/<nome>` do servidor.
+Todo mundo faz cadastro e login com e-mail e senha no app (com
+botao de mostrar/esconder a senha). As senhas ficam guardadas no
+servidor com hash seguro, nunca em texto puro. Somente o e-mail do
+dono (configurado no servidor) ve e abre o painel do dono; para as
+outras pessoas ele nem aparece. La voce libera cliente que pagou,
+libera gratis para amigos, troca o valor da mensalidade, ve
+pedidos/conexoes/atividade, desliga bot e troca o endereco do
+servidor. Extrair os arquivos de um bot: copie a pasta
+`server/bots/<nome>` do servidor.
 
-## Observacoes honestas da v0.1
+## Observacoes honestas da v0.2
 
 - O app e o servidor estao completos, mas nada esta no ar ainda:
   precisa do repositorio/Actions para o APK e de um servidor ligado

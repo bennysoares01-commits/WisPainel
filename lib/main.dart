@@ -23,8 +23,28 @@ class WisPainelApp extends StatelessWidget {
           scaffoldBackgroundColor: bg,
           colorScheme: const ColorScheme.dark(primary: blue, secondary: purple),
         ),
-        home: const HomePage(),
+        home: const AuthGate(),
       );
+}
+
+class Session {
+  static String? token; static String? email; static bool isOwner = false;
+  static Future<void> load() async {
+    final p = await SharedPreferences.getInstance();
+    token = p.getString('token'); email = p.getString('email');
+    isOwner = p.getBool('isOwner') ?? false;
+  }
+  static Future<void> save(String t, String e, bool owner) async {
+    token = t; email = e; isOwner = owner;
+    final p = await SharedPreferences.getInstance();
+    await p.setString('token', t); await p.setString('email', e);
+    await p.setBool('isOwner', owner);
+  }
+  static Future<void> clear() async {
+    token = null; email = null; isOwner = false;
+    final p = await SharedPreferences.getInstance();
+    await p.remove('token'); await p.remove('email'); await p.remove('isOwner');
+  }
 }
 
 class Api {
@@ -32,24 +52,137 @@ class Api {
     final p = await SharedPreferences.getInstance();
     return p.getString('server') ?? WispConfig.defaultServer;
   }
-  static Future<Map<String, dynamic>?> post(String path, Map body,
-      {String? ownerKey}) async {
+  static Map<String, String> _headers() => {
+        'Content-Type': 'application/json',
+        if (Session.token != null) 'Authorization': 'Bearer ${Session.token}'};
+  static Future<Map<String, dynamic>?> post(String path, Map body) async {
     try {
       final r = await http.post(Uri.parse('${await server()}$path'),
-          headers: {'Content-Type': 'application/json',
-            if (ownerKey != null) 'x-owner-key': ownerKey},
-          body: jsonEncode(body)).timeout(const Duration(seconds: 20));
-      return jsonDecode(r.body) as Map<String, dynamic>;
-    } catch (_) { return null; }
-  }
-  static Future<Map<String, dynamic>?> get(String path, {String? ownerKey}) async {
-    try {
-      final r = await http.get(Uri.parse('${await server()}$path'),
-          headers: {if (ownerKey != null) 'x-owner-key': ownerKey})
+          headers: _headers(), body: jsonEncode(body))
           .timeout(const Duration(seconds: 20));
       return jsonDecode(r.body) as Map<String, dynamic>;
     } catch (_) { return null; }
   }
+  static Future<Map<String, dynamic>?> get(String path) async {
+    try {
+      final r = await http.get(Uri.parse('${await server()}$path'),
+          headers: _headers()).timeout(const Duration(seconds: 20));
+      return jsonDecode(r.body) as Map<String, dynamic>;
+    } catch (_) { return null; }
+  }
+}
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+  @override State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool ready = false;
+  @override void initState() { super.initState(); _init(); }
+  Future<void> _init() async {
+    await Session.load();
+    if (Session.token != null) {
+      final r = await Api.get('/api/auth/me');
+      final u = r?['user'];
+      if (u != null) {
+        await Session.save(Session.token!, u['email'].toString(),
+            u['isOwner'] == true);
+      }
+    }
+    if (mounted) setState(() => ready = true);
+  }
+  @override
+  Widget build(BuildContext context) {
+    if (!ready) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (Session.token == null) {
+      return AuthPage(onDone: () => setState(() {}));
+    }
+    return HomePage(onLogout: () => setState(() {}));
+  }
+}
+
+class AuthPage extends StatefulWidget {
+  final VoidCallback onDone;
+  const AuthPage({super.key, required this.onDone});
+  @override State<AuthPage> createState() => _AuthPageState();
+}
+
+class _AuthPageState extends State<AuthPage> {
+  final email = TextEditingController();
+  final password = TextEditingController();
+  bool register = false; bool showPassword = false; bool busy = false;
+  String status = '';
+
+  Future<void> _submit() async {
+    final e = email.text.trim();
+    if (!e.contains('@') || password.text.length < 6) {
+      setState(() => status = 'Digite um e-mail valido e senha com 6+ caracteres.');
+      return;
+    }
+    setState(() { busy = true; status = register ? 'Criando sua conta...' : 'Entrando...'; });
+    final r = await Api.post(register ? '/api/auth/register' : '/api/auth/login',
+        {'email': e, 'password': password.text});
+    setState(() => busy = false);
+    final u = r?['user'];
+    if (r != null && r['token'] != null && u != null) {
+      await Session.save(r['token'].toString(), u['email'].toString(),
+          u['isOwner'] == true);
+      widget.onDone();
+    } else {
+      setState(() => status = r?['error']?.toString() ??
+          'Servidor nao respondeu. Confira a conexao e tente de novo.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Container(
+          decoration: const BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF0B1026), Color(0xFF1E1B4B), Color(0xFF0B1026)])),
+          child: SafeArea(child: ListView(padding: const EdgeInsets.all(22), children: [
+            const Text('</> WisPainel', style: TextStyle(fontSize: 15,
+                color: Colors.white54, fontFamily: 'monospace')),
+            const SizedBox(height: 28),
+            ShaderMask(
+              shaderCallback: (r) => const LinearGradient(colors: [blue, purple]).createShader(r),
+              child: const Text('WisPainel', style: TextStyle(fontSize: 44,
+                  fontWeight: FontWeight.w800, color: Colors.white))),
+            const Text('Seu bot online 24 horas, sem complicacao.',
+                style: TextStyle(color: Colors.white70, fontSize: 16)),
+            const SizedBox(height: 8),
+            const Text('by: Benny', style: TextStyle(color: Colors.white38)),
+            const SizedBox(height: 32),
+            Text(register ? 'Criar conta' : 'Entrar',
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 16),
+            TextField(controller: email, keyboardType: TextInputType.emailAddress,
+                decoration: field('E-mail', Icons.mail_outline)),
+            const SizedBox(height: 12),
+            TextField(controller: password, obscureText: !showPassword,
+                decoration: field('Senha', Icons.lock_outline).copyWith(
+                  suffixIcon: IconButton(
+                    icon: Icon(showPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined),
+                    tooltip: showPassword ? 'Esconder senha' : 'Mostrar senha',
+                    onPressed: () => setState(() => showPassword = !showPassword)))),
+            const SizedBox(height: 16),
+            if (status.isNotEmpty) Text(status,
+                style: const TextStyle(color: Colors.orangeAccent)),
+            const SizedBox(height: 12),
+            gradientBtn(busy ? 'Aguarde...' : (register ? 'Criar conta' : 'Entrar'),
+                busy ? null : _submit, icon: Icons.login),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: busy ? null : () => setState(() {
+                register = !register; status = ''; }),
+              child: Text(register
+                  ? 'Ja tenho conta, entrar'
+                  : 'Nao tenho conta, criar cadastro')),
+          ])),
+        ));
 }
 
 Widget gradientBtn(String label, VoidCallback? onTap, {IconData? icon}) =>
@@ -80,7 +213,8 @@ InputDecoration field(String label, IconData icon, {String? hint}) =>
             borderSide: BorderSide.none));
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final VoidCallback onLogout;
+  const HomePage({super.key, required this.onLogout});
   @override State<HomePage> createState() => _HomePageState();
 }
 
@@ -105,10 +239,21 @@ class _HomePageState extends State<HomePage> {
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               const Text('</> WisPainel', style: TextStyle(fontSize: 15,
                   color: Colors.white54, fontFamily: 'monospace')),
-              IconButton(icon: const Icon(Icons.admin_panel_settings_outlined),
-                  tooltip: 'Painel do dono',
-                  onPressed: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const OwnerLoginPage()))),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                // Painel do dono: so aparece pro e-mail do dono
+                if (Session.isOwner)
+                  IconButton(icon: const Icon(Icons.admin_panel_settings_outlined),
+                      tooltip: 'Painel do dono',
+                      onPressed: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const OwnerPage()))),
+                IconButton(icon: const Icon(Icons.logout_outlined),
+                    tooltip: 'Sair da conta',
+                    onPressed: () async {
+                      await Api.post('/api/auth/logout', {});
+                      await Session.clear();
+                      widget.onLogout();
+                    }),
+              ]),
             ]),
             const SizedBox(height: 18),
             ShaderMask(
@@ -119,6 +264,8 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(color: Colors.white70, fontSize: 16)),
             const SizedBox(height: 8),
             const Text('by: Benny', style: TextStyle(color: Colors.white38)),
+            if (Session.email != null) Text(Session.email!,
+                style: const TextStyle(color: Colors.white54)),
             const SizedBox(height: 28),
             _botCard(context, 'DustBot-md', 'Menu, play, figurinhas, zoeira e administracao.',
                 Icons.smart_toy_outlined),
@@ -325,37 +472,8 @@ class _ConnectPageState extends State<ConnectPage> {
         ]));
 }
 
-class OwnerLoginPage extends StatefulWidget {
-  const OwnerLoginPage({super.key});
-  @override State<OwnerLoginPage> createState() => _OwnerLoginPageState();
-}
-
-class _OwnerLoginPageState extends State<OwnerLoginPage> {
-  final key = TextEditingController();
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Painel do dono'),
-            backgroundColor: Colors.transparent),
-        body: ListView(padding: const EdgeInsets.all(22), children: [
-          const Icon(Icons.lock_outline, size: 48, color: purple),
-          const SizedBox(height: 16),
-          TextField(controller: key, obscureText: true,
-              decoration: field('Chave do dono', Icons.key_outlined)),
-          const SizedBox(height: 16),
-          gradientBtn('Entrar', () {
-            if (key.text.trim().isEmpty) return;
-            Navigator.pushReplacement(context, MaterialPageRoute(
-                builder: (_) => OwnerPage(ownerKey: key.text.trim())));
-          }, icon: Icons.login),
-          const SizedBox(height: 12),
-          const Text('A chave fica no servidor (variavel OWNER_KEY).',
-              style: TextStyle(color: Colors.white54)),
-        ]));
-}
-
 class OwnerPage extends StatefulWidget {
-  final String ownerKey;
-  const OwnerPage({super.key, required this.ownerKey});
+  const OwnerPage({super.key});
   @override State<OwnerPage> createState() => _OwnerPageState();
 }
 
@@ -370,16 +488,16 @@ class _OwnerPageState extends State<OwnerPage> {
     final p = await SharedPreferences.getInstance();
     serverCtrl.text = p.getString('server') ?? WispConfig.defaultServer;
     priceCtrl.text = (p.getDouble('price') ?? WispConfig.defaultPrice).toStringAsFixed(2);
-    final r = await Api.get('/api/owner/overview', ownerKey: widget.ownerKey);
+    final r = await Api.get('/api/owner/overview');
     setState(() { busy = false;
       if (r != null) { orders = r['orders'] ?? []; events = r['events'] ?? [];
         status = ''; }
-      else status = 'Servidor nao respondeu (confira o endereco e a chave).';
+      else status = 'Servidor nao respondeu (confira o endereco do servidor).';
     });
   }
 
   Future<void> _act(String path, Map body) async {
-    await Api.post(path, body, ownerKey: widget.ownerKey);
+    await Api.post(path, body);
     _load();
   }
 
@@ -425,7 +543,7 @@ class _OwnerPageState extends State<OwnerPage> {
           ...orders.map((o) => Padding(padding: const EdgeInsets.only(bottom: 10),
               child: glassCard(Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text('${o['bot']} - ${o['id']}',
+                Text('${o['bot']} - ${o['email'] ?? o['id']}',
                     style: const TextStyle(fontWeight: FontWeight.w700)),
                 Text('Numero: ${o['number'] ?? '-'} | Dono: ${o['ownerName'] ?? '-'} | '
                     'Prefixo: ${o['prefix'] ?? '-'}',

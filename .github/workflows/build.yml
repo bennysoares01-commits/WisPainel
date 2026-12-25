@@ -16,7 +16,7 @@ jobs:
       - name: Gerar estrutura Android/iOS e aplicar o app
         run: |
           flutter create --platforms=android,ios --org com.benny --project-name wispainel scaffold
-          cp -r lib scaffold/lib
+          cp -r lib/. scaffold/lib/
           cp pubspec.yaml scaffold/pubspec.yaml
           cd scaffold
           flutter pub get
